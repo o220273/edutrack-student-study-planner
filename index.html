@@ -1,0 +1,573 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EduTrack – Smart Student Study Planner</title>
+  <meta name="description" content="EduTrack is a smart, offline-friendly student study planner for managing subjects, tasks, deadlines, and academic progress." />
+
+  <!-- Google Fonts: Fraunces (editorial display) & Plus Jakarta Sans (clean UI) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Font Awesome 6 Free Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer" />
+
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Mobile Sidebar Backdrop -->
+    <div class="sidebar-backdrop" id="sidebarBackdrop" aria-hidden="true"></div>
+
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar" id="sidebar" aria-label="Primary navigation">
+      <div class="sidebar-brand">
+        <div class="brand-logo" aria-hidden="true">
+          <i class="fa-solid fa-graduation-cap"></i>
+        </div>
+        <div class="brand-text">
+          <span class="brand-name">EduTrack</span>
+          <span class="brand-tagline">Study Planner</span>
+        </div>
+        <button class="icon-btn sidebar-close-btn" id="sidebarCloseBtn" type="button" aria-label="Close navigation menu">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <nav class="sidebar-nav">
+        <span class="nav-section-label">Workspace</span>
+        <button class="nav-item active" type="button" data-view="dashboard" aria-current="page">
+          <i class="fa-solid fa-chart-pie"></i>
+          <span>Dashboard</span>
+        </button>
+        <button class="nav-item" type="button" data-view="subjects">
+          <i class="fa-solid fa-book-open"></i>
+          <span>Subjects</span>
+          <span class="nav-badge" id="navSubjectsCount">0</span>
+        </button>
+        <button class="nav-item" type="button" data-view="tasks">
+          <i class="fa-solid fa-list-check"></i>
+          <span>Tasks</span>
+          <span class="nav-badge nav-badge-gold" id="navPendingCount">0</span>
+        </button>
+        <button class="nav-item" type="button" data-view="planner">
+          <i class="fa-solid fa-calendar-days"></i>
+          <span>Study Planner</span>
+        </button>
+        <button class="nav-item" type="button" data-view="progress">
+          <i class="fa-solid fa-trophy"></i>
+          <span>Progress</span>
+        </button>
+      </nav>
+
+      <!-- Live Sidebar Summary -->
+      <div class="sidebar-footer">
+        <div class="sidebar-progress-card">
+          <div class="sidebar-progress-head">
+            <span>Overall Progress</span>
+            <strong id="sidebarProgressPercent">0%</strong>
+          </div>
+          <div class="progress-track progress-track-dark">
+            <div class="progress-fill progress-fill-gold" id="sidebarProgressBar" style="width: 0%;"></div>
+          </div>
+          <p class="sidebar-progress-meta" id="sidebarProgressMeta">0 of 0 tasks completed</p>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <div class="main-wrapper">
+      <!-- Top Bar -->
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="icon-btn menu-toggle-btn" id="menuToggleBtn" type="button" aria-label="Open navigation menu" aria-expanded="false" aria-controls="sidebar">
+            <i class="fa-solid fa-bars"></i>
+          </button>
+          <div>
+            <h1 class="topbar-title" id="pageTitle">Dashboard</h1>
+            <p class="topbar-date" id="todayDateLabel"></p>
+          </div>
+        </div>
+
+        <div class="topbar-actions">
+          <button class="btn btn-secondary btn-sm" id="quickAddSubjectBtn" type="button">
+            <i class="fa-solid fa-folder-plus"></i>
+            <span class="btn-label">Add Subject</span>
+          </button>
+          <button class="btn btn-primary btn-sm" id="quickAddTaskBtn" type="button">
+            <i class="fa-solid fa-plus"></i>
+            <span class="btn-label">Add Task</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Dynamic Views Container -->
+      <main class="content-area">
+        <!-- ===================== DASHBOARD VIEW ===================== -->
+        <section class="view-section active" id="view-dashboard" aria-labelledby="pageTitle">
+          <!-- Welcome Hero Banner -->
+          <div class="welcome-banner">
+            <div class="welcome-content">
+              <span class="welcome-eyebrow">
+                <i class="fa-solid fa-wand-magic-sparkles"></i>
+                Smart Academic Workspace
+              </span>
+              <h2 class="welcome-heading" id="welcomeHeading">Welcome back, Scholar!</h2>
+              <p class="welcome-subtitle" id="welcomeSubtitle">
+                Stay organized, track your deadlines, and build consistent study momentum.
+              </p>
+              <div class="welcome-actions">
+                <button class="btn btn-gold" type="button" id="heroAddTaskBtn">
+                  <i class="fa-solid fa-plus"></i>
+                  New Study Task
+                </button>
+                <button class="btn btn-outline-light" type="button" data-goto="planner">
+                  <i class="fa-solid fa-calendar-day"></i>
+                  Open Study Planner
+                </button>
+              </div>
+            </div>
+            <div class="welcome-ring-wrap" aria-hidden="true">
+              <svg class="progress-ring" viewBox="0 0 120 120">
+                <circle class="progress-ring-track" cx="60" cy="60" r="50"></circle>
+                <circle class="progress-ring-fill" id="heroRingFill" cx="60" cy="60" r="50"></circle>
+              </svg>
+              <div class="progress-ring-label">
+                <span class="ring-value" id="heroRingPercent">0%</span>
+                <span class="ring-caption">Complete</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- KPI Stats Grid -->
+          <div class="stats-grid">
+            <article class="stat-card">
+              <div class="stat-icon stat-icon-forest">
+                <i class="fa-solid fa-book"></i>
+              </div>
+              <div class="stat-info">
+                <span class="stat-label">Total Subjects</span>
+                <strong class="stat-value" id="statTotalSubjects">0</strong>
+              </div>
+            </article>
+
+            <article class="stat-card">
+              <div class="stat-icon stat-icon-sage">
+                <i class="fa-solid fa-layer-group"></i>
+              </div>
+              <div class="stat-info">
+                <span class="stat-label">Total Study Tasks</span>
+                <strong class="stat-value" id="statTotalTasks">0</strong>
+              </div>
+            </article>
+
+            <article class="stat-card">
+              <div class="stat-icon stat-icon-gold">
+                <i class="fa-solid fa-circle-check"></i>
+              </div>
+              <div class="stat-info">
+                <span class="stat-label">Completed Tasks</span>
+                <strong class="stat-value" id="statCompletedTasks">0</strong>
+              </div>
+            </article>
+
+            <article class="stat-card">
+              <div class="stat-icon stat-icon-amber">
+                <i class="fa-solid fa-hourglass-half"></i>
+              </div>
+              <div class="stat-info">
+                <span class="stat-label">Pending Tasks</span>
+                <strong class="stat-value" id="statPendingTasks">0</strong>
+              </div>
+            </article>
+          </div>
+
+          <!-- Overall Study Progress Bar Card -->
+          <article class="card overall-progress-card">
+            <div class="card-header">
+              <div>
+                <h3 class="card-title">Overall Study Progress</h3>
+                <p class="card-subtitle" id="overallProgressMessage">Track every completed study task automatically.</p>
+              </div>
+              <span class="percent-pill" id="dashboardProgressPercent">0%</span>
+            </div>
+            <div class="progress-track progress-track-lg" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="dashboardProgressRole">
+              <div class="progress-fill" id="dashboardProgressBar" style="width: 0%;"></div>
+            </div>
+            <div class="progress-meta-row">
+              <span id="dashboardProgressDetail">0 completed out of 0 total tasks</span>
+              <button class="text-link-btn" type="button" data-goto="progress">
+                View detailed report <i class="fa-solid fa-arrow-right"></i>
+              </button>
+            </div>
+          </article>
+
+          <!-- Dashboard Split Grid -->
+          <div class="dashboard-split">
+            <!-- Upcoming Deadlines -->
+            <article class="card">
+              <div class="card-header">
+                <div>
+                  <h3 class="card-title">Upcoming Deadlines</h3>
+                  <p class="card-subtitle">Nearest pending assignments sorted by due date</p>
+                </div>
+                <button class="text-link-btn" type="button" data-goto="tasks">
+                  View all <i class="fa-solid fa-arrow-right"></i>
+                </button>
+              </div>
+              <div class="deadline-list" id="dashboardDeadlinesList"></div>
+            </article>
+
+            <!-- Subjects Snapshot -->
+            <article class="card">
+              <div class="card-header">
+                <div>
+                  <h3 class="card-title">Subject Overview</h3>
+                  <p class="card-subtitle">Completion rate across your courses</p>
+                </div>
+                <button class="text-link-btn" type="button" data-goto="subjects">
+                  Manage <i class="fa-solid fa-arrow-right"></i>
+                </button>
+              </div>
+              <div class="subject-snapshot-list" id="dashboardSubjectsList"></div>
+            </article>
+          </div>
+        </section>
+
+        <!-- ===================== SUBJECTS VIEW ===================== -->
+        <section class="view-section" id="view-subjects" aria-label="Subjects management">
+          <div class="section-toolbar">
+            <div>
+              <h2 class="section-heading">Your Subjects</h2>
+              <p class="section-subheading">Organize courses, monitor progress per subject, and keep study tasks structured.</p>
+            </div>
+            <button class="btn btn-primary" type="button" id="subjectsAddBtn">
+              <i class="fa-solid fa-plus"></i>
+              Add Subject
+            </button>
+          </div>
+
+          <div class="subjects-grid" id="subjectsGrid"></div>
+        </section>
+
+        <!-- ===================== TASKS VIEW ===================== -->
+        <section class="view-section" id="view-tasks" aria-label="Task management">
+          <div class="section-toolbar">
+            <div>
+              <h2 class="section-heading">Study Tasks</h2>
+              <p class="section-subheading">Create, filter, prioritize, and check off tasks as you finish them.</p>
+            </div>
+            <button class="btn btn-primary" type="button" id="tasksAddBtn">
+              <i class="fa-solid fa-plus"></i>
+              Add Task
+            </button>
+          </div>
+
+          <!-- Filters Bar -->
+          <div class="card filter-bar">
+            <div class="filter-tabs" role="tablist" aria-label="Filter tasks by status">
+              <button class="filter-tab active" type="button" role="tab" aria-selected="true" data-status-filter="all">
+                All <span class="tab-count" id="countFilterAll">0</span>
+              </button>
+              <button class="filter-tab" type="button" role="tab" aria-selected="false" data-status-filter="pending">
+                Pending <span class="tab-count" id="countFilterPending">0</span>
+              </button>
+              <button class="filter-tab" type="button" role="tab" aria-selected="false" data-status-filter="completed">
+                Completed <span class="tab-count" id="countFilterCompleted">0</span>
+              </button>
+            </div>
+
+            <div class="filter-controls">
+              <div class="search-input-wrap">
+                <i class="fa-solid fa-magnifying-glass"></i>
+                <input type="search" id="taskSearchInput" placeholder="Search tasks..." aria-label="Search tasks" />
+              </div>
+
+              <select id="taskSubjectFilter" class="control-select" aria-label="Filter by subject">
+                <option value="all">All Subjects</option>
+              </select>
+
+              <select id="taskSortSelect" class="control-select" aria-label="Sort tasks">
+                <option value="due-asc">Due Date: Soonest</option>
+                <option value="due-desc">Due Date: Latest</option>
+                <option value="newest">Recently Added</option>
+                <option value="title">Title: A–Z</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="tasks-list" id="tasksList"></div>
+        </section>
+
+        <!-- ===================== STUDY PLANNER VIEW ===================== -->
+        <section class="view-section" id="view-planner" aria-label="Study planner">
+          <div class="section-toolbar">
+            <div>
+              <h2 class="section-heading">Study Planner</h2>
+              <p class="section-subheading">Daily focus and upcoming assignments organized automatically by due date.</p>
+            </div>
+            <div class="toolbar-btn-group">
+              <button class="btn btn-secondary btn-sm" type="button" id="toggleCompletedPlannerBtn" aria-pressed="false">
+                <i class="fa-regular fa-eye"></i>
+                <span>Show Completed</span>
+              </button>
+              <button class="btn btn-primary" type="button" id="plannerAddTodayBtn">
+                <i class="fa-solid fa-calendar-plus"></i>
+                Add Task for Today
+              </button>
+            </div>
+          </div>
+
+          <!-- Today's Focus Card -->
+          <div class="planner-grid">
+            <article class="card planner-today-card">
+              <div class="card-header">
+                <div>
+                  <span class="planner-badge planner-badge-today">Today's Focus</span>
+                  <h3 class="card-title" id="plannerTodayHeading">Daily Study Tasks</h3>
+                </div>
+                <span class="count-pill" id="plannerTodayCount">0 tasks</span>
+              </div>
+              <div id="plannerTodayList" class="planner-task-stack"></div>
+            </article>
+
+            <!-- Overdue Card (hidden when empty) -->
+            <article class="card planner-overdue-card hidden" id="plannerOverdueCard">
+              <div class="card-header">
+                <div>
+                  <span class="planner-badge planner-badge-overdue">Needs Attention</span>
+                  <h3 class="card-title">Overdue Tasks</h3>
+                </div>
+                <span class="count-pill count-pill-danger" id="plannerOverdueCount">0 tasks</span>
+              </div>
+              <div id="plannerOverdueList" class="planner-task-stack"></div>
+            </article>
+          </div>
+
+          <!-- Upcoming Assignments Grouped by Date -->
+          <div class="planner-upcoming-section">
+            <div class="section-sub-header">
+              <h3 class="section-subheading-title">
+                <i class="fa-solid fa-clock"></i>
+                Upcoming Assignments by Due Date
+              </h3>
+            </div>
+            <div id="plannerUpcomingGroups" class="timeline-groups"></div>
+          </div>
+
+          <!-- Completed Section (Toggled) -->
+          <div class="planner-completed-section hidden" id="plannerCompletedSection">
+            <div class="section-sub-header">
+              <h3 class="section-subheading-title">
+                <i class="fa-solid fa-circle-check"></i>
+                Completed Tasks
+              </h3>
+            </div>
+            <div id="plannerCompletedList" class="planner-task-stack card"></div>
+          </div>
+        </section>
+
+        <!-- ===================== PROGRESS VIEW ===================== -->
+        <section class="view-section" id="view-progress" aria-label="Progress tracking">
+          <div class="section-toolbar">
+            <div>
+              <h2 class="section-heading">Progress Tracking</h2>
+              <p class="section-subheading">Real-time completion analytics calculated automatically from your tasks.</p>
+            </div>
+            <button class="btn btn-secondary btn-sm" type="button" id="resetSampleDataBtn">
+              <i class="fa-solid fa-rotate-left"></i>
+              Load Demo Data
+            </button>
+          </div>
+
+          <!-- Overall Progress Breakdown -->
+          <div class="progress-hero-grid">
+            <article class="card progress-ring-card">
+              <div class="large-ring-wrap">
+                <svg class="progress-ring progress-ring-lg" viewBox="0 0 120 120" aria-hidden="true">
+                  <circle class="progress-ring-track-light" cx="60" cy="60" r="50"></circle>
+                  <circle class="progress-ring-fill-forest" id="progressPageRingFill" cx="60" cy="60" r="50"></circle>
+                </svg>
+                <div class="progress-ring-label">
+                  <span class="ring-value ring-value-dark" id="progressPagePercent">0%</span>
+                  <span class="ring-caption ring-caption-dark">Completed</span>
+                </div>
+              </div>
+              <div class="progress-ring-details">
+                <h3 class="card-title" id="progressInsightTitle">Ready to start studying</h3>
+                <p class="card-subtitle" id="progressInsightText">Add subjects and study tasks to track your growth over time.</p>
+                <div class="mini-stat-pills">
+                  <span class="mini-pill mini-pill-done"><i class="fa-solid fa-check"></i> <strong id="progDoneCount">0</strong> Done</span>
+                  <span class="mini-pill mini-pill-pending"><i class="fa-regular fa-clock"></i> <strong id="progPendingCount">0</strong> Pending</span>
+                  <span class="mini-pill mini-pill-overdue"><i class="fa-solid fa-triangle-exclamation"></i> <strong id="progOverdueCount">0</strong> Overdue</span>
+                </div>
+              </div>
+            </article>
+
+            <!-- 7-Day Upcoming Workload -->
+            <article class="card">
+              <div class="card-header">
+                <div>
+                  <h3 class="card-title">Next 7 Days Workload</h3>
+                  <p class="card-subtitle">Pending tasks scheduled by day</p>
+                </div>
+              </div>
+              <div class="weekly-chart" id="weeklyWorkloadChart"></div>
+            </article>
+          </div>
+
+          <!-- Subject Progress Breakdown -->
+          <article class="card">
+            <div class="card-header">
+              <div>
+                <h3 class="card-title">Progress by Subject</h3>
+                <p class="card-subtitle">Detailed task completion bars for each active course</p>
+              </div>
+              <button class="text-link-btn" type="button" data-goto="subjects">
+                Edit subjects <i class="fa-solid fa-arrow-right"></i>
+              </button>
+            </div>
+            <div class="subject-progress-list" id="progressSubjectsList"></div>
+          </article>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- ===================== SUBJECT MODAL ===================== -->
+  <div class="modal-overlay" id="subjectModal" role="dialog" aria-modal="true" aria-labelledby="subjectModalTitle" aria-hidden="true">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 class="modal-title" id="subjectModalTitle">Add New Subject</h2>
+        <button class="icon-btn" type="button" data-close-modal="subjectModal" aria-label="Close modal">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <form id="subjectForm" novalidate>
+        <input type="hidden" id="subjectIdInput" />
+
+        <div class="form-group">
+          <label for="subjectNameInput">Subject Name <span class="required">*</span></label>
+          <input type="text" id="subjectNameInput" placeholder="e.g., Data Structures & Algorithms" maxlength="60" required />
+          <small class="field-error" id="subjectNameError"></small>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="subjectCodeInput">Course Code</label>
+            <input type="text" id="subjectCodeInput" placeholder="e.g., CS-204" maxlength="16" />
+          </div>
+          <div class="form-group">
+            <label>Accent Color</label>
+            <div class="swatch-picker" id="subjectColorPicker" role="radiogroup" aria-label="Choose subject color"></div>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Subject Icon</label>
+          <div class="icon-picker" id="subjectIconPicker" role="radiogroup" aria-label="Choose subject icon"></div>
+        </div>
+
+        <div class="form-group">
+          <label for="subjectDescInput">Description / Focus Notes</label>
+          <textarea id="subjectDescInput" rows="3" placeholder="Brief syllabus notes, textbook, or instructor details..." maxlength="200"></textarea>
+        </div>
+
+        <div class="modal-footer">
+          <button class="btn btn-secondary" type="button" data-close-modal="subjectModal">Cancel</button>
+          <button class="btn btn-primary" type="submit" id="subjectSubmitBtn">
+            <i class="fa-solid fa-check"></i>
+            Save Subject
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===================== TASK MODAL ===================== -->
+  <div class="modal-overlay" id="taskModal" role="dialog" aria-modal="true" aria-labelledby="taskModalTitle" aria-hidden="true">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 class="modal-title" id="taskModalTitle">Add Study Task</h2>
+        <button class="icon-btn" type="button" data-close-modal="taskModal" aria-label="Close modal">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <form id="taskForm" novalidate>
+        <input type="hidden" id="taskIdInput" />
+
+        <div class="form-group">
+          <label for="taskTitleInput">Task Title <span class="required">*</span></label>
+          <input type="text" id="taskTitleInput" placeholder="e.g., Revise Chapter 4 Lecture Notes" maxlength="90" required />
+          <small class="field-error" id="taskTitleError"></small>
+        </div>
+
+        <div class="form-group">
+          <label for="taskDescInput">Description</label>
+          <textarea id="taskDescInput" rows="3" placeholder="Key topics to review, problem numbers, or submission details..." maxlength="300"></textarea>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="taskSubjectSelect">Subject <span class="required">*</span></label>
+            <select id="taskSubjectSelect" required></select>
+            <small class="field-error" id="taskSubjectError"></small>
+          </div>
+
+          <div class="form-group">
+            <label for="taskDueDateInput">Due Date <span class="required">*</span></label>
+            <input type="date" id="taskDueDateInput" required />
+            <small class="field-error" id="taskDueDateError"></small>
+          </div>
+        </div>
+
+        <div class="form-group checkbox-group" id="taskStatusGroup">
+          <label class="custom-check-label">
+            <input type="checkbox" id="taskCompletedCheckbox" />
+            <span class="custom-check-box" aria-hidden="true"><i class="fa-solid fa-check"></i></span>
+            <span>Mark this task as completed</span>
+          </label>
+        </div>
+
+        <div class="modal-footer">
+          <button class="btn btn-secondary" type="button" data-close-modal="taskModal">Cancel</button>
+          <button class="btn btn-primary" type="submit" id="taskSubmitBtn">
+            <i class="fa-solid fa-check"></i>
+            Save Task
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===================== DELETE CONFIRMATION MODAL ===================== -->
+  <div class="modal-overlay" id="confirmModal" role="dialog" aria-modal="true" aria-labelledby="confirmModalTitle" aria-hidden="true">
+    <div class="modal-card modal-card-sm">
+      <div class="modal-header">
+        <div class="confirm-icon" aria-hidden="true">
+          <i class="fa-solid fa-trash-can"></i>
+        </div>
+        <button class="icon-btn" type="button" data-close-modal="confirmModal" aria-label="Close modal">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <h2 class="modal-title" id="confirmModalTitle">Delete Item?</h2>
+      <p class="confirm-message" id="confirmModalMessage">This action cannot be undone.</p>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" type="button" data-close-modal="confirmModal">Cancel</button>
+        <button class="btn btn-danger" type="button" id="confirmDeleteBtn">
+          <i class="fa-solid fa-trash-can"></i>
+          Delete
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification Stack -->
+  <div class="toast-container" id="toastContainer" aria-live="polite" aria-atomic="true"></div>
+
+  <script src="script.js"></script>
+</body>
+</html>
